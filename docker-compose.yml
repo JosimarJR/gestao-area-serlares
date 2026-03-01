@@ -1,0 +1,17 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16
+    container_name: foodmanager_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: foodmanager_pro
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_foodmanager:/var/lib/postgresql/data
+
+volumes:
+  pgdata_foodmanager:

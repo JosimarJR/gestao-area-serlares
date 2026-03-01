@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  role      String   @default("MANAGER")
+  createdAt DateTime @default(now())
+}
+
+model Sale {
+  id          String   @id @default(uuid())
+  date        DateTime
+  mealsQty    Int
+  totalValue  Decimal
+  fileName    String?
+  createdAt   DateTime @default(now())
+}
+
+model InventoryItem {
+  id          String              @id @default(uuid())
+  name        String
+  unit        String
+  currentQty  Decimal
+  minQty      Decimal
+  costPrice   Decimal
+  movements   StockMovement[]
+  rules       RecipeConsumption[]
+  updatedAt   DateTime            @updatedAt
+}
+
+model RecipeConsumption {
+  id         String        @id @default(uuid())
+  itemId     String
+  item       InventoryItem @relation(fields: [itemId], references: [id])
+  qtyPerMeal Decimal
+  createdAt  DateTime      @default(now())
+
+  @@index([itemId])
+}
+
+model StockMovement {
+  id          String        @id @default(uuid())
+  type        String
+  quantity    Decimal
+  itemId      String
+  item        InventoryItem @relation(fields: [itemId], references: [id])
+  date        DateTime      @default(now())
+  description String?
+
+  @@index([itemId, date])
+}
+
+model Supplier {
+  id        String          @id @default(uuid())
+  name      String
+  contact   String?
+  category  String?
+  orders    SupplierOrder[]
+  events    PlannerEvent[]
+}
+
+model SupplierOrder {
+  id           String        @id @default(uuid())
+  supplierId   String
+  supplier     Supplier      @relation(fields: [supplierId], references: [id])
+  status       String        @default("PENDING")
+  totalValue   Decimal?
+  orderDate    DateTime      @default(now())
+  deliveryDate DateTime?
+  events       PlannerEvent[]
+
+  @@index([supplierId, status])
+}
+
+model PlannerEvent {
+  id          String         @id @default(uuid())
+  title       String
+  type        String
+  start       DateTime
+  end         DateTime?
+  isCompleted Boolean        @default(false)
+  description String?
+  supplierId  String?
+  supplier    Supplier?      @relation(fields: [supplierId], references: [id])
+  orderId     String?
+  order       SupplierOrder? @relation(fields: [orderId], references: [id])
+
+  @@index([start, type])
+}
